@@ -1,0 +1,29 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: worker_ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: worker_ollama_puller
+    depends_on:
+      - ollama
+    environment:
+      - OLLAMA_HOST=ollama:11434
+    command: pull llama3.2:1b
+    restart: "no"
+
+  redis:
+    image: redis:5.3.0
+    container_name: worker_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
